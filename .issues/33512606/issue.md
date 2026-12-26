@@ -1,0 +1,3 @@
+Decided 2026-xx: rule 4 wraps only tokens that already contain a backslash-escaped underscore (\_), unescaping them and wrapping the whole maximal token in backticks (e.g. II\_API\_LOG -> `II_API_LOG`). Bare underscores in prose are NOT touched, so an unescaped II_API_LOG stays bare.
+
+User asked to mark this for future review: revisit whether bare-underscore identifier tokens should also be backticked (broader grep-ability) once the tool has been used on real docs, and whether the maximal-token boundary misfires on prose like file_name or paths.

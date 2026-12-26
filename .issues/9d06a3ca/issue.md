@@ -1,0 +1,3 @@
+Idea raised during design grilling (grill-ask session): for a pipe table row whose cell count differs from the header's, pad it out with empty cells so the table formats as a unit instead of leaving the ragged row verbatim.
+
+Current decision: ragged rows are copied verbatim (not padded); only the ragged rows are skipped, the rest of the table is re-padded. Review whether empty-cell padding is preferable once the tool is used on real docs, and note the risk: a row with a genuinely extra column silently gains blank cells.
