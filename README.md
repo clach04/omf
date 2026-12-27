@@ -21,7 +21,7 @@ With no `FILE`, or with `-`, it reads stdin and writes stdout.
 | ---------------------------- | --------------------------------------------------------------------------------------- |
 | `--check`                    | Print the names of files that would change, change nothing. Exit 1 if any would change. |
 | `-i`, `--in-place`           | Rewrite files in place.                                                                 |
-| `--numbering increment\|one` | Numbered list mode: `1.`, `2.`, `3.`... (default) or `1.` everywhere.                     |
+| `--numbering increment\|one` | Numbered list mode: `1.`, `2.`, `3.`... (default) or `1.` everywhere.                   |
 
 Examples:
 
