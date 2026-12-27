@@ -1,8 +1,12 @@
 # mdclean
 
-A line-based Markdown cleaner. It rewrites three constructs - lists, pipe
-tables and escaped-underscore identifiers - into one canonical shape, and
-copies every other line byte-for-byte.
+A line-based Markdown cleaner. It rewrites three constructs:
+
+ 1. lists
+ 2. pipe tables
+ 3. escaped-underscore identifiers - into one canonical shape
+
+Copies every other line byte-for-byte.
 
 It never adds, removes or reflows lines. Fenced code blocks are never touched.
 Running it twice gives the same result as running it once.
@@ -53,11 +57,10 @@ numbered items, in any indentation. Output is canonical: bullets are
 renumbered per level and reset on a new non-list block - but not on a blank
 line.
 
-Nesting moves four columns per level (bullets at 2, 6, 10; numbered at 1, 5,
-9). Depth is inferred from the previous item's content column, so
+Nesting moves four columns per level (bullets at 2, 6, 10; numbered at 1, 5, 9).
+Depth is inferred from the previous item's content column, so
 hand-written two-space nesting is re-indented to the four-column step.
-Continuation lines are re-indented to their item's content column (4 at depth
-0).
+Continuation lines are re-indented to their item's content column (4 at depth 0).
 
 ```markdown
 before
