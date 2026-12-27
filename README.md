@@ -1,7 +1,7 @@
 # mdclean
 
-A line-based Markdown cleaner. It rewrites three constructs — lists, pipe
-tables and escaped-underscore identifiers — into one canonical shape, and
+A line-based Markdown cleaner. It rewrites three constructs - lists, pipe
+tables and escaped-underscore identifiers - into one canonical shape, and
 copies every other line byte-for-byte.
 
 It never adds, removes or reflows lines. Fenced code blocks are never touched.
@@ -21,7 +21,7 @@ With no `FILE`, or with `-`, it reads stdin and writes stdout.
 | ---------------------------- | --------------------------------------------------------------------------------------- |
 | `--check`                    | Print the names of files that would change, change nothing. Exit 1 if any would change. |
 | `-i`, `--in-place`           | Rewrite files in place.                                                                 |
-| `--numbering increment\|one` | Numbered list mode: `1.`, `2.`, `3.`… (default) or `1.` everywhere.                     |
+| `--numbering increment\|one` | Numbered list mode: `1.`, `2.`, `3.`... (default) or `1.` everywhere.                     |
 
 Examples:
 
@@ -50,7 +50,7 @@ or several files without `-i`/`--check`).
 Input markers are permissive: `-`, `+` or `*` for bullets, `1.` or `1)` for
 numbered items, in any indentation. Output is canonical: bullets are
 `  * ` (two spaces, asterisk, space), numbered items are ` 1. `. Numbers are
-renumbered per level and reset on a new non-list block — but not on a blank
+renumbered per level and reset on a new non-list block - but not on a blank
 line.
 
 Nesting moves four columns per level (bullets at 2, 6, 10; numbered at 1, 5,
@@ -82,8 +82,8 @@ A table is two or more consecutive lines that each start and end with `|`
 (trailing spaces after the final `|` are allowed), where the second line is a
 separator row of dashes with optional `:` alignment markers.
 
-Column width is the longest cell text in the column plus two — one space of
-padding on each side — and every cell, including the last, is padded so all
+Column width is the longest cell text in the column plus two - one space of
+padding on each side - and every cell, including the last, is padded so all
 `|` line up. The separator row is not cell text: it is regenerated as dashes
 filling the column width, keeping its `:` markers, which raise the column's
 minimum width by one character (`:---`, `---:`) or two (`:---:`).
@@ -127,7 +127,7 @@ Everything else is copied byte-for-byte, including trailing whitespace:
   * fenced code blocks (```` ``` ```` or `~~~`, three or more, unclosed to EOF);
   * inline code spans;
   * blockquotes and indented tables;
-  * prose, headings, links, emphasis, HTML — anything not listed above;
+  * prose, headings, links, emphasis, HTML - anything not listed above;
   * the thematic breaks `---`, `* * *`, `___`.
 
 Rewritten lines carry no trailing whitespace. The dominant line ending (LF or
@@ -139,13 +139,13 @@ valid UTF-8 survive unchanged.
 
 The design is settled in `CONTEXT.md` (glossary) and `docs/adr/0001..0005`:
 
-  * `0001-line-based-passthrough.md` — why it rewrites lines instead of parsing
+  * `0001-line-based-passthrough.md` - why it rewrites lines instead of parsing
     and re-rendering Markdown.
-  * `0002-table-width-formula-over-example.md` — the width formula, and why the
+  * `0002-table-width-formula-over-example.md` - the width formula, and why the
     worked example was re-padded.
-  * `0003-fixed-4-space-nesting-step.md` — the four-column nesting step.
-  * `0004-cli-shape-and-exit-codes.md` — the CLI shape and exit codes.
-  * `0005-rule4-escaped-underscores-only.md` — the escaped-underscore rule.
+  * `0003-fixed-4-space-nesting-step.md` - the four-column nesting step.
+  * `0004-cli-shape-and-exit-codes.md` - the CLI shape and exit codes.
+  * `0005-rule4-escaped-underscores-only.md` - the escaped-underscore rule.
 
 ## Tests
 
