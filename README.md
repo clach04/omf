@@ -152,11 +152,38 @@ The design is settled in `CONTEXT.md` (glossary) and `docs/adr/0001..0005`:
   * `0004-cli-shape-and-exit-codes.md` - the CLI shape and exit codes.
   * `0005-rule4-escaped-underscores-only.md` - the escaped-underscore rule.
 
+## Browser version
+
+`index.html` + `mdclean.js` are a browser port of the same rules (a hand port,
+kept in step with `mdclean.py` by the tests; see
+`docs/adr/0006-browser-version-hand-port.md`).
+
+Open `index.html` in a browser, or serve the repo with GitHub Pages and use
+the site root URL. Paste Markdown into the input box (or use **Open .md
+file**), the output updates as you type, then **Copy output** or **Download
+cleaned**. The numbering select mirrors `--numbering increment|one`.
+
+Notes:
+
+  * Pasted text arrives LF-only (browsers normalise textarea line endings);
+    files opened with the file picker keep their CRLF endings.
+  * A file that is not valid UTF-8 is rejected with an error, because the
+    browser port does not yet replicate Python's byte round-trip.
+  * Output is the same as `mdclean.py` on the same input.
+
 ## Tests
 
 ```
 py tests/test_mdclean.py
+node tests/test_mdclean.js
 ```
 
-100 stdlib `unittest` cases (also runnable under `pytest`) covering the rule
-matrix, nesting, ragged rows, CRLF, fences, idempotency and the CLI.
+`py tests/test_mdclean.py`: 100 stdlib `unittest` cases (also runnable under
+`pytest`) covering the rule matrix, nesting, ragged rows, CRLF, fences,
+idempotency and the CLI.
+
+`node tests/test_mdclean.js`: the JS suite (plain Node script, no
+dependencies) ports those cases and adds a differential check that runs the
+same inputs - ported cases plus a seeded fuzz batch - through `mdclean.py`
+and `mdclean.js` and asserts identical output. The differential check is
+skipped when Python is not found.

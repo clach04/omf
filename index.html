@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mdclean - Markdown cleaner</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0;
+    padding: 1rem;
+    line-height: 1.4;
+  }
+  h1 { font-size: 1.2rem; margin: 0 0 0.25rem; }
+  .sub { margin: 0 0 0.75rem; font-size: 0.85rem; opacity: 0.75; }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  button, select, label.btn {
+    font: inherit;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #8888;
+    border-radius: 4px;
+    background: #8881;
+    color: inherit;
+    cursor: pointer;
+  }
+  button:hover, label.btn:hover { background: #8883; }
+  label.btn input { display: none; }
+  .panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  @media (max-width: 700px) {
+    .panes { grid-template-columns: 1fr; }
+  }
+  .pane { display: flex; flex-direction: column; }
+  .pane label { font-size: 0.85rem; margin-bottom: 0.2rem; }
+  textarea {
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-size: 0.85rem;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 60vh;
+    resize: vertical;
+    padding: 0.4rem;
+  }
+  .status { font-size: 0.85rem; min-height: 1.2rem; margin-top: 0.5rem; }
+  .status.changed { color: #b45309; }
+  .status.unchanged { color: #15803d; }
+  .status.error { color: #b91c1c; }
+  .note { font-size: 0.78rem; opacity: 0.7; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+<h1>mdclean</h1>
+<p class="sub">Line-based Markdown cleaner: lists, pipe tables, escaped-underscore identifiers. Same rules as <code>mdclean.py</code>; every other line is copied unchanged.</p>
+
+<div class="bar">
+  <label class="btn">Open .md file<input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain"></label>
+  <button id="copy" type="button">Copy output</button>
+  <button id="download" type="button">Download cleaned</button>
+  <button id="clear" type="button">Clear</button>
+  <button id="example" type="button">Load example</button>
+  <label for="numbering" style="font-size:0.85rem">Numbering:</label>
+  <select id="numbering">
+    <option value="increment" selected>increment (1., 2., 3.)</option>
+    <option value="one">one (1. everywhere)</option>
+  </select>
+</div>
+
+<div class="panes">
+  <div class="pane">
+    <label for="input">Input</label>
+    <textarea id="input" spellcheck="false" placeholder="Paste Markdown here, or use Open .md file"></textarea>
+  </div>
+  <div class="pane">
+    <label for="output">Output (cleaned)</label>
+    <textarea id="output" spellcheck="false" readonly></textarea>
+  </div>
+</div>
+
+<div id="status" class="status"></div>
+<div class="note">Pasted text arrives LF-only (browsers normalise textarea line endings), so pasted input is cleaned with LF endings. Files opened with <em>Open .md file</em> keep their CRLF endings. Ctrl+Enter forces a re-clean. Invalid UTF-8 files are rejected.</div>
+
+<script src="mdclean.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var input = document.getElementById("input");
+  var output = document.getElementById("output");
+  var statusEl = document.getElementById("status");
+  var numbering = document.getElementById("numbering");
+  var fileInput = document.getElementById("file");
+
+  var EXAMPLE = [
+    "- one",
+    "  - nested",
+    "1) first",
+    "1) second",
+    "",
+    "| Name | Value |",
+    "|---|---|",
+    "| a | bbbb |",
+    "",
+    "see II\\_API\\_LOG and bare OPENROUTER_API_KEY"
+  ].join("\n") + "\n";
+
+  // Source of truth for the current clean:
+  //  mode "paste": input.value (always LF-only, textarea normalises endings)
+  //  mode "file":  rawText (keeps the opened file's CRLF/LF endings)
+  var state = { mode: "paste", rawText: "", fileName: "", cleaned: "" };
+  // Last status set by reclean(), restored after a transient flash message.
+  var lastStatus = { kind: "", text: "Input is empty." };
+  var statusTimer = null;
+
+  function sourceText() {
+    return state.mode === "file" ? state.rawText : input.value;
+  }
+
+  function setStatus(kind, text) {
+    lastStatus.kind = kind;
+    lastStatus.text = text;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+    statusEl.textContent = text;
+  }
+
+  function reclean() {
+    var src = sourceText();
+    if (src === "") {
+      output.value = "";
+      state.cleaned = "";
+      setStatus("", "Input is empty.");
+      return;
+    }
+    var cleaned;
+    try {
+      cleaned = mdclean.clean(src, numbering.value);
+    } catch (e) {
+      setStatus("error", "Error: " + (e && e.message ? e.message : e));
+      return;
+    }
+    state.cleaned = cleaned;
+    output.value = cleaned;
+    if (cleaned === src) {
+      setStatus("unchanged", "unchanged");
+    } else {
+      setStatus("changed", "changed");
+    }
+  }
+
+  var timer = null;
+  function scheduleReclean() {
+    if (timer !== null) clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = null;
+      reclean();
+    }, 120);
+  }
+
+  input.addEventListener("input", function () {
+    // Typing or pasting replaces the file-backed source; the textarea cannot
+    // carry CRLF, so the source becomes the textarea's LF-only text.
+    state.mode = "paste";
+    state.rawText = "";
+    scheduleReclean();
+  });
+
+  numbering.addEventListener("change", reclean);
+
+  input.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+      ev.preventDefault();
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      reclean();
+    }
+  });
+
+  // --- Open .md file: read bytes, reject invalid UTF-8, keep endings ---
+  fileInput.addEventListener("change", function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onerror = function () {
+      setStatus("error", "Error: could not read " + file.name);
+    };
+    reader.onload = function () {
+      var buf = reader.result;
+      var text;
+      try {
+        // fatal: reject invalid UTF-8 instead of silently replacing bytes.
+        text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+      } catch (e) {
+        setStatus("error", "Error: " + file.name +
+                  " is not valid UTF-8 - refusing to clean it (bytes would be corrupted).");
+        fileInput.value = "";
+        return;
+      }
+      state.mode = "file";
+      state.rawText = text;
+      state.fileName = file.name;
+      input.value = text;  // textarea shows LF; rawText keeps the real endings
+      reclean();
+    };
+    reader.readAsArrayBuffer(file);
+    fileInput.value = "";
+  });
+
+  // --- Copy output ---
+  function flashStatus(text) {
+    // Transient message: show it, then restore the last clean status. Does not
+    // touch lastStatus, so the restore cannot feed back on itself.
+    if (statusTimer !== null) clearTimeout(statusTimer);
+    statusEl.className = "status";
+    statusEl.textContent = text;
+    statusTimer = setTimeout(function () {
+      statusTimer = null;
+      statusEl.className = "status" + (lastStatus.kind ? " " + lastStatus.kind : "");
+      statusEl.textContent = lastStatus.text;
+    }, 1500);
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    // Copy state.cleaned, not output.value: a textarea normalises CRLF to LF
+    // on display, which would drop the endings of an opened CRLF file.
+    var text = state.cleaned;
+    function fallback() {
+      output.focus();
+      output.select();
+      try {
+        document.execCommand("copy");
+        flashStatus("Output copied to clipboard.");
+      } catch (e) {
+        setStatus("error", "Error: could not copy - select the output and copy manually.");
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        flashStatus("Output copied to clipboard.");
+      }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  // --- Download cleaned ---
+  document.getElementById("download").addEventListener("click", function () {
+    if (!state.cleaned) {
+      setStatus("error", "Error: nothing to download - clean some Markdown first.");
+      return;
+    }
+    var name;
+    if (state.mode === "file" && state.fileName) {
+      // notes.md -> notes.cleaned.md; a non-.md name gets .cleaned.md appended.
+      name = state.fileName.replace(/\.(md|markdown|txt)$/i, "") + ".cleaned.md";
+    } else {
+      name = "cleaned.md";
+    }
+    var blob = new Blob([state.cleaned], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  // --- Clear ---
+  document.getElementById("clear").addEventListener("click", function () {
+    state.mode = "paste";
+    state.rawText = "";
+    state.fileName = "";
+    state.cleaned = "";
+    input.value = "";
+    output.value = "";
+    setStatus("", "Input is empty.");
+    input.focus();
+  });
+
+  // --- Load example ---
+  document.getElementById("example").addEventListener("click", function () {
+    state.mode = "paste";
+    state.rawText = "";
+    state.fileName = "";
+    input.value = EXAMPLE;
+    reclean();
+  });
+
+  reclean();
+}());
+</script>
+</body>
+</html>

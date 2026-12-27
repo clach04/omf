@@ -1,1 +1,2 @@
 x 2026-12-26 (B) 2026-12-26 Implement mdclean.py (Markdown cleaner) per settled design hash:9472e40e +omf @impl
+x 2026-12-26 (C) 2026-12-26 Markdown cleaner: HTML/JS browser version (copy/paste into a browser) hash:1aa096a8 +omf @design

@@ -94,3 +94,13 @@ blank line.
 **Check mode**:
 `--check`: print the names of files that would change, change nothing, exit 1
 if any would change.
+
+**Browser version**:
+The same cleaner running in a web browser (`index.html` + `mdclean.js`),
+emitting the same canonical form as the Python cleaner for the same input.
+_Avoid_: web app, online tool
+
+**Differential check**:
+A test that feeds the same input to the Python cleaner and the browser
+version and asserts identical output.
+_Avoid_: parity test, cross-check
