@@ -1,5 +1,7 @@
 # mdclean
 
+https://github.com/clach04/omf - Opinionated Markdown Formatter - python gfm reformatter/cleaner (zero config)
+
 A line-based Markdown cleaner. It rewrites three constructs:
 
  1. lists
