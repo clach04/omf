@@ -1,3 +1,4 @@
 (C) 2026-12-26 Markdown cleaner: review rule 4 underscore backticking scope hash:33512606 +omf @design
 (C) 2026-12-26 Markdown cleaner: pad ragged table rows with empty cells (idea) hash:9d06a3ca +omf @idea
 (C) 2026-12-26 Markdown cleaner browser version: port surrogateescape byte round-trip to JS hash:b7d0da95 +omf @idea
+2026-12-27 check out unit https://qunitjs.com/browser/ as alternative unit test lib
